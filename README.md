@@ -10,6 +10,9 @@ content shown
 circumstance because our purpose is to move forward and any information
 that can be created or copied, it's not worth hurting one another over it
 
+3. any legal escalation will be ignored and if escalation brings harm to me
+or anyone who help us move forward will meet pushback (FIGHTING IS NOT TOLERATED!!!)
+
 About this software
 this software is a interactive guide that stores different types of information
 related to topics such as different sciences and technologies plus other bits of
