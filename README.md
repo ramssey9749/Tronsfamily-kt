@@ -11,7 +11,8 @@ circumstance because our purpose is to move forward and any information
 that can be created or copied, it's not worth hurting one another over it
 
 3. any legal escalation will be ignored and if escalation brings harm to me
-or anyone who help us move forward will meet pushback (FIGHTING IS NOT TOLERATED!!!)
+or anyone who help us move forward will meet pushback
+(FIGHTING IS NOT TOLERATED UNDER ANY CIRCUMSTANCES AND ANY ATTEMPTS WILL BE IGNORED AND OR HANDLED APPROPRIATELY!!!)
 
 About this software
 this software is a interactive guide that stores different types of information
