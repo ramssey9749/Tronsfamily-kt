@@ -58,48 +58,60 @@
             pointer-events: none;
         }
 
-        .headerr, #zoomDisplaytop, #coord-dropdown, #errorDisplay, #WebView_type {
-            pointer-events: auto;
-        }
-
-
-
-.main_tag,
-.links_tag,
-.info_tag,
-.apps_tag {
-    display: flex;
-    gap: 5px;
-    background-color: white;
-    color: black;
-    width: 100px;
-    height: 50px;
-    padding: 0px 0px;
-    text-align: top-right;
-}
-
         .link_color {
             color: transparent;
             text-decoration: none;
         }
 
+
+        .headerr, #zoomDisplaytop, #coord-dropdown, #errorDisplay, #WebView_type {
+            pointer-events: auto;
+        }
+
+
         .headerr {
             position: relative;
             z-index: 10000;
             display: flex;
-            flex-wrap: wrap;
-            gap: 102px;
-            justify-content: center;
-            padding-top: 8px;
+            flex-wrap: nowrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: clamp(8px, 4vw, 102px);
+            width: 100%;
+            padding: 8px 0 0 0;
+            box-sizing: border-box;
+        }
+
+        .headerr > a {
+            color: white;
+            text-decoration: none;
+            flex: 0 0 auto;
+        }
+
+        .main_tag,
+        .links_tag,
+        .info_tag,
+        .apps_tag {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            background-color: white;
+            color: black;
+            width: 100px;
+            height: 50px;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        .main_tag p,
+        .links_tag p,
+        .info_tag p,
+        .apps_tag p {
+            margin: 0;
+            line-height: 1;
         }
 
 
-        @media (max-width: 820px) {
-            .headerr {
-                gap: 12px;
-                padding: 8px;
-            }
-        }
 
         .appiconheaderr {
             display: flex;
