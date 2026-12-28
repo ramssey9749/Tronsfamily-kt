@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tronsfamily kt</title>
+
+<link rel="icon" type="image/svg" href="file-tree/kti.svg">
+
+<style>
+  body {
+    background-image: url('file-tree/background.png');
+    background-repeat: repeat;
+    background-size: auto;
+    background-color: #000000;
+
+    margin: 0%;
+    overflow: hidden;
+    touch-action: none;
+    //background: #ccc;
+    font-family: sans-serif;
+
+  }
+
+  #map {
+    z-index: 0;
+    position: absolute;
+    width: 0%;
+    top: 0; left: 0;
+    transform-origin: 0 0;
+    background: none;
+    overscroll-behavior: none;
+  }
+
+  img.clickable {
+    position: absolute;
+    cursor: pointer;
+    image-rendering: pixelated
+  }
+
+  #zoomDisplay {
+    position: relative;
+    z-index: 9999;
+    index: 1;
+    width: 100%;
+    color: white;
+    background: rgba(0, 0, 0, 0.0);
+    padding: 8px 12px;
+    border: none;
+
+  }
+
+#zoomDisplaytop {
+    position: relative;
+    z-index: 9999;
+    index: 1;
+    width: 100%;
+    color: white;
+    background: rgba(0, 0, 0, 0.6);
+    padding: 8px 12px;
+    border: rgba(0, 0, 0, 0.0);
+}
+
+
+
+  #WebView_type {
+   position: relative;
+    z-index: 9999;
+    color: green;
+    background: none;
+    padding: 8px 12px;
+  }
+
+  #errorDisplay {
+    position: relative;
+    z-index: 9999;
+    color: red;
+    background: none;
+    padding: 8px 12px;
+  }
+
+.main_tag {
+    display: flex;
+    gap: 5px;
+    background-color: white;
+    color: black;
+    width: 100px;
+    height: 50px;
+    padding: 0px 0px;
+    text-align: top-right;
+}
+.links_tag {
+    display: flex;
+    gap: 5px;
+    background-color: white;
+    color: black;
+    width: 100px;
+    height: 50px;
+    padding: 0px 0px;
+    text-align: top-right;
+}
+.info_tag {
+    display: flex;
+    gap: 5px;
+    background-color: white;
+    color: black;
+    width: 100px;
+    height: 50px;
+    padding: 0px 0px;
+    text-align: top-right;
+}
+.other_tag {
+    display: flex;
+    gap: 5px;
+    background-color: white;
+    color: black;
+    width: 100px;
+    height: 50px;
+    padding: 0px 0px;
+    text-align: top-right;
+}
+.app_tag {
+    display: flex;
+    gap: 5px;
+    background-color: white;
+    color: black;
+    width: 100px;
+    height: 50px;
+    padding: 0px 0px;
+    text-align: top-right;
+}
+
+.link_color {color: transparent;}
+
+.headerr {display: flex; gap: 102px; justify-content: center;}
+.appiconheaderr {display: flex; gap: 102px; justify-content: center;}
+.horizontal_layout {display: flex; gap: 6px;}
+.lt {color: #ffff00;}
+.pt {color: green;}
+.hb {width: 50px; height: 50px;}
+.motto {text-align: center; color: yellow;}
+.a_warning {text-align: center; color: red;}
+.text_color {text-align: center; color: yellow;}
+
+
+</style>
+</head>
+<body>
+
+<div id="zoomDisplaytop">
+<button id="menu" onclick="menu_toggel()">•••</button>
+<button id="zoomDisplay_b" onclick=""><--</button>
+<button id="zoomDisplay_f" onclick="">--></button>
+<button id="zoom_out" onclick="">zoom -</button>
+<button id="zoom_in" onclick="">zoom +</button>
+<input type="text" id="zoomDisplay" value="0">
+<div id="spacer1"></div>
+</div>
+
+
+
+
+<div id="errorDisplay"></div>
+<div id="WebView_type"></div>
+<div id="map"></div>
+
+<script src="file-tree/image_data.js"></script>
+<script src="file-tree/line_data.js"></script>
+<script src="file-tree/text_data.js"></script>
+<script src="file-tree/video_data.js"></script>
+
+<script>
+
+// temporary stuff
+/*
+<input type="text" id="zoomDisplay" value="0">
+<p id="zoomDisplay"></p>
+background: rgba(0, 0, 0, 0.6);
+border: 1px solid grey;
+*/
+
+
+  // set up variables for document
+  let zoom_display_btn = "color: white; background: none; padding: 8px 12px; display: inline-block;";
+  let spacer1_style = "color: white; background: none; padding: none; inline-block;";
+
+  let zoomLevel = 0;
+  let zoom = 1;
+  let zoom_amount = 0.1;
+  // starting positions
+  let offsetX = 900;
+  let offsetY = 630;
+  let startX, startY;
+  let zoomThreshold = 1.5;
+  let menu_state = 'hide';
+  let imageData = [];
+  let lineData = [];
+  let soundData = [];
+  let videoData = [];
+  let page_type = 'unknown';
+  let ui_scale = 5;
+
+  var webview_state = 0;
+
+  const mapContainer = document.getElementById("map");
+  const zoomDisplay = document.getElementById("zoomDisplay");
+  const zoomDisplaytop = document.getElementById("zoomDisplaytop");
+  const zoomDisplay_b = document.getElementById("zoomDisplay_b");
+  const zoomDisplay_f = document.getElementById("zoomDisplay_f");
+  const errorDisplay = document.getElementById("errorDisplay");
+  const WebView_type = document.getElementById("WebView_type");
+  const zoom_in = document.getElementById("zoom_in");
+  const zoom_out = document.getElementById("zoom_out");
+  const menubtn = document.getElementById("menu");
+  const spacer1 = document.getElementById("spacer1");
+
+  zoomDisplay_b.style = zoom_display_btn
+  zoomDisplay_f.style = zoom_display_btn
+  zoom_in.style = zoom_display_btn
+  zoom_out.style = zoom_display_btn
+  spacer1.style = spacer1_style
+  menubtn.style = zoom_display_btn
+
+  mapContainer.innerHTML = "";
+
+  WebView_type.style = 'Display: none;'
+  errorDisplay.style = 'Display: none;'
+
+
+
+// fixes the ui difference between browser and native app
+function resize_ui() {
+      const ui_img = document.createElement("img");
+      ui_img.src = "file-tree/10x10clear.png";
+      ui_img.style.left = 50 + "px";
+      ui_img.style.top = 50 + "px";
+      ui_img.style.width = 10000 + "px";
+      ui_img.style.height = 10 + "px";
+      zoomDisplaytop.appendChild(ui_img);
+      // resize the ui withe css
+      zoomDisplaytop.style.transform = `translate(${200}%, ${200}%) scale(${ui_scale})`;
+      // ui vars update
+      zoom = 5;
+      zoom_amount = 1;
+    };
+
+
+// used to determine if run in browser or native app
+async function TestWebView() {
+    // Check if the Android interface is available
+    if (typeof Android !== 'undefined' && Android !== null) {
+            //Android.showToast("Hello from java!"); // Calls Java method for pop up alerts
+            WebView_type.textContent = "Android interface available. Running in a WebView.";
+            webview_state = 1;
+    } else {
+        // Fallback for when running outside Android WebView 
+        //alert("Hello from html!"); // Calls Html method for pop up alerts
+        WebView_type.textContent = "Android interface not available. Running in a browser.";
+        webview_state = 0;
+        resize_ui();
+    }
+  }
+
+
+  // used to load jsons for the levels
+  async function loadData(jayson_data,jayson_data2,jayson_data3,jayson_data4) {
+    try {
+      videoData = jayson_data4;
+      text_data = jayson_data3;
+      line_data = jayson_data2;
+      imageData = jayson_data;
+      loadcontentForLevel(zoomLevel);
+    } catch (e) {
+      console.error("Error loading data:", e);
+      errorDisplay.textContent = `Error loading data: ${e}`;
+      errorDisplay.style = 'Display: true;'
+      WebView_type.style = 'Display: true;'
+    }
+  }
+
+  // used to load images for a level
+  function loadImagesForLevel(level) {
+    const images = imageData.filter(img => img.zoomLevel === level);
+    images.forEach(img => {
+      const el = document.createElement("img");
+      el.src = img.src;
+      el.className = "clickable";
+      el.style.left = img.x + "px";
+      el.style.top = img.y + "px";
+      el.style.width = img.width + "px";
+      el.style.height = img.height + "px";
+      el.style.transform = 'rotate(' + img.r  + 'deg)';
+      //el.addEventListener("click", () => alert(img.name));
+      //el.addEventListener("click", () => toLevel(img.linkto));
+      el.addEventListener("click", () => eval(img.task));
+      mapContainer.appendChild(el);
+    });
+
+  }
+
+  // used to load lines for a level
+  function loadLinesForLevel(level) {
+    const images = line_data.filter(img => img.zoomLevel === level);
+    images.forEach(img => {
+      const el = document.createElement("img");
+      el.src = img.src;
+      el.className = "clickable";
+      el.style.left = img.x + "px";
+      el.style.top = img.y + "px";
+      el.style.width = img.width + "px";
+      el.style.height = img.height + "px";
+      el.style.transform = 'rotate(' + img.r  + 'deg)';
+      //el.addEventListener("click", () => alert(img.name));
+      mapContainer.appendChild(el);
+    });
+
+  }
+
+ // used to load texts for a level
+ function loadTextsForLevel(level) {
+  const images = text_data.filter(img => img.zoomLevel === level);
+  
+  images.forEach(img => {
+    // 1. Create the container div
+    const containerEl = document.createElement("div");
+    
+    // 2. Create the paragraph element
+    const pEl = document.createElement("p");
+    
+    // 3. Set the text content of the paragraph
+    pEl.textContent = img.text;
+    
+    // 4. Append the paragraph to the container div
+    containerEl.appendChild(pEl);
+    
+    // 5. Apply the positioning and rotation to the container div
+    containerEl.style.position = "absolute"; // Crucial for positioning with top/left
+    containerEl.style.left = img.x + "px";
+    containerEl.style.top = img.y + "px";
+    containerEl.style.width = img.width + "px";
+    containerEl.style.height = img.height + "px";
+    containerEl.style.transform = `rotate(${img.r}deg)`; // Use template literal for cleaner code
+
+    // 6. Apply styles to the paragraph to ensure it fills the container
+    pEl.style.width = "100%";
+    pEl.style.height = "100%";
+    
+    // You can also add other styles to pEl here, like font-size, color, etc.
+    // pEl.style.fontSize = "16px";
+
+    pEl.style.color = "white";
+    
+    // 7. Add the entire container (with the paragraph inside) to the map
+    mapContainer.appendChild(containerEl);
+  });
+}
+
+
+// used to load videos for a level
+function loadVideosForLevel(level) {
+  // 1. Rename 'images' to 'videos' for clarity, as the elements are videos
+  const videos = videoData.filter(video => video.zoomLevel === level);
+
+  // 2. Rename 'img' to 'video' for clarity
+  videos.forEach(video => {
+    // 1. Create the container div
+    const el = document.createElement("div"); // This is the movable container
+
+    // 3. Create the video element
+    const vel = document.createElement("video");
+
+    // Essential video attributes
+    vel.src = video.src;
+
+    // 4. Add 'controls' to allow users to play/pause/seek the video
+    // Recommended to use controls=true for a standard user experience
+    vel.controls = false; 
+
+    // Optional but often useful:
+    // vel.autoplay = true; 
+    // vel.muted = true;    
+    // vel.loop = true;     
+
+    // 4. Append the video to the container div
+    el.appendChild(vel);
+
+    // 1. Apply POSITIONAL styles to the outer DIV (el)
+    el.style.position = "absolute"; // Crucial for positioning with top/left
+    el.style.left = video.x + "px";
+    el.style.top = video.y + "px";
+    el.style.width = video.width + "px";
+    el.style.height = video.height + "px";
+    el.style.transform = 'rotate(' + video.r + 'deg)';
+    
+    // 2. Apply the 'clickable' class to the outer DIV (el) 
+    // if the whole video box is meant to be the drag/interaction target.
+    el.className = "clickable";
+
+    // 3. Apply the dimensions to the INNER video (vel) 
+    // so it fills its container, removing positional styles.
+    vel.style.width = "100%";
+    vel.style.height = "100%";
+    
+    // 4. Keep the click listener on the video element (vel) 
+    // so clicking the video controls play/pause.
+    vel.addEventListener("click", () => {
+        // A common pattern is to toggle play/pause on click
+        if (vel.paused) {
+            vel.play();
+        } else {
+            vel.pause();
+        }
+    });
+    
+    // Append the container DIV (el) to the map container
+    mapContainer.appendChild(el);
+  });
+}
+
+
+
+// used to load the level contents
+function loadcontentForLevel(level) {
+  mapContainer.innerHTML = "";
+  loadLinesForLevel(level);
+  loadImagesForLevel(level);
+  loadTextsForLevel(level);
+  loadVideosForLevel(level);
+  }
+
+// used to bring the user to a level
+function toLevel(level) {
+  zoomLevel = level;
+  loadcontentForLevel(level);
+  updatescreen();
+  }
+
+// used to bring the user's view to a level's x,y position
+function moveToxy(x,y) {
+  offsetX = x;
+  offsetY = y;
+  updatescreen();
+  }
+
+// used to play a sound
+function playsound(sound) {
+  let audio = new Audio(sound);
+  audio.play();
+  }
+
+
+
+
+  // updates the zoomdisplay and mapContainer
+  function updatescreen() {
+    zoomDisplay.value = `Zoom: ${zoom.toFixed(2)} | Layer: ${zoomLevel} | X: ${offsetX.toFixed(1)} | Y: ${offsetY.toFixed(1)}`;
+
+    //zoomDisplay.textContent = `Zoom: ${zoom.toFixed(2)} | Layer: ${zoomLevel} | X: ${offsetX.toFixed(1)} | Y: ${offsetY.toFixed(1)}`;
+
+    mapContainer.style.transform = `translate(${offsetX}px, ${offsetY}px) scale(${zoom})`;
+    }
+
+
+  // eventListener's for functionality //
+
+  // touch and drag (touch screen)
+  window.addEventListener("touchstart", (e) => {
+    //e.preventDefault();
+    if (e.touches.length === 1) {
+      startX = e.touches[0].clientX - offsetX;
+      startY = e.touches[0].clientY - offsetY;
+    }
+    updatescreen();
+  });
+
+  window.addEventListener("touchmove", (e) => {
+    e.preventDefault();
+    if (e.touches.length === 1) {
+      e.preventDefault();
+      offsetX = e.touches[0].clientX - startX;
+      offsetY = e.touches[0].clientY - startY;
+      updatescreen();
+    }
+  }, { passive: false });
+
+  // touch and drag (Mouse)
+  window.addEventListener("mousedown", (e) => {
+    
+    startX = e.clientX - offsetX;
+    startY = e.clientY - offsetY;
+    window.addEventListener("mousemove", onMouseMove);
+    window.addEventListener("mouseup", onMouseUp);
+    updatescreen();
+  });
+
+  function onMouseMove(e) {
+    e.preventDefault();
+    offsetX = e.clientX - startX;
+    offsetY = e.clientY - startY;
+    updatescreen();
+  }
+
+  function onMouseUp() {
+    window.removeEventListener("mousemove", onMouseMove);
+    window.removeEventListener("mouseup", onMouseUp);
+    updatescreen();
+  }
+
+
+  // EventListeners for the buttons
+
+  zoom_in.addEventListener("click", function() {
+    zoom += zoom_amount;
+    updatescreen();
+  });
+
+  zoom_out.addEventListener("click", function() {
+    zoom = Math.max(zoom_amount, zoom - zoom_amount);
+    updatescreen();
+  });
+
+  zoomDisplay_f.addEventListener("click", function() {
+    zoomLevel += 1;
+    loadcontentForLevel(zoomLevel);
+    updatescreen();
+  });
+
+  zoomDisplay_b.addEventListener("click", function() {
+    zoomLevel = Math.max(0, zoomLevel - 1);
+    loadcontentForLevel(zoomLevel);
+    updatescreen();
+  });
+
+
+  // hides the zoomDisplay until needed
+  zoomDisplay.style = 'Display: none;'
+
+  // toggles zoomDisplay visib
+  function menu_toggel() {
+  if (menu_state === 'hide') {
+    menu_state = 'show';
+    zoomDisplay.style = 'Display: true;'
+    } else {
+      menu_state = 'hide';
+      zoomDisplay.style = 'Display: none;'
+    }
+    updatescreen();
+  }
+
+
+
+
+
+  // when the html loads
+  TestWebView();
+  updatescreen();
+  loadData(jayson_data,jayson_data2,jayson_data3,jayson_data4);
+</script>
+
+</body>
+</html>
+

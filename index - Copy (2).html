@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <link rel="icon" type="image/svg+xml" href="kti.svg">
+    <title>Tronsfamily kt</title>
+    <style>
+        html, body {
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            background-image: url('background.png');
+            background-repeat: repeat;
+            background-size: auto;
+            background-color: #000000;
+            touch-action: none;
+            font-family: sans-serif;
+        }
+
+        /* Lock the map layer behind the UI so content never shifts or resizes the page */
+        #map-viewport {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            z-index: 0;
+        }
+
+        #map {
+            position: absolute;
+            width: 0;
+            height: 0;
+            top: 0;
+            left: 0;
+            transform-origin: 0 0;
+            background: none;
+            overscroll-behavior: none;
+        }
+
+        img.clickable {
+            position: absolute;
+            cursor: pointer;
+            image-rendering: pixelated;
+        }
+
+        /* Fixed UI wrapper so header, banners, and toolbar stay pinned */
+        #ui-layer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 10000;
+            pointer-events: none;
+        }
+
+        .headerr, #zoomDisplaytop, #errorDisplay, #WebView_type {
+            pointer-events: auto;
+        }
+
+        .main_tag,
+        .links_tag,
+        .info_tag,
+        .other_tag,
+        .app_tag {
+            display: flex;
+            gap: 5px;
+            background-color: white;
+            color: black;
+            width: 100px;
+            height: 50px;
+            padding: 0;
+            text-align: right;
+            align-items: center;
+            box-sizing: border-box;
+        }
+
+        .link_color {
+            color: transparent;
+            text-decoration: none;
+        }
+
+        .headerr {
+            position: relative;
+            z-index: 10000;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 102px;
+            justify-content: center;
+            padding-top: 8px;
+        }
+
+        @media (max-width: 820px) {
+            .headerr {
+                gap: 12px;
+                padding: 8px;
+            }
+        }
+
+        .appiconheaderr {
+            display: flex;
+            gap: 102px;
+            justify-content: center;
+        }
+
+        .horizontal_layout {
+            display: flex;
+            gap: 6px;
+        }
+
+        .lt { color: #ffff00; }
+        .pt { color: green; }
+        .hb { width: 50px; height: 50px; flex-shrink: 0; }
+        .motto { text-align: center; color: yellow; position: relative; z-index: 9998; pointer-events: none; }
+        .a_warning { text-align: center; color: red; position: relative; z-index: 9998; pointer-events: none; }
+        .text_color { text-align: center; color: yellow; }
+
+        /* Modal styles from template */
+        #modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            justify-content: center;
+            align-items: center;
+            z-index: 10001;
+        }
+
+        #modal-box {
+            position: relative;
+            background: white;
+            text-align: center;
+            width: 350px;
+            max-width: 92vw;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            border-radius: 0;
+            overflow: hidden;
+            border: 1px solid yellow;
+        }
+
+        .btn-close {
+            position: absolute;
+            top: 5px; right: 10px;
+            cursor: pointer;
+            font-size: 32px;
+            color: #ff0000;
+            font-weight: bold;
+            z-index: 20;
+            line-height: 1;
+        }
+
+        .image-container {
+            background: white;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+        }
+
+        #modal-image {
+            width: 100%;
+            display: block;
+            border-radius: 0;
+        }
+
+        #software-name {
+            margin: 8px 0 0 0;
+            color: black;
+            font-weight: bold;
+        }
+
+        .text-container {
+            background: black;
+            color: white;
+            padding: 30px 20px;
+        }
+
+        #modal-text { margin-bottom: 25px; line-height: 1.4; }
+
+        #modal-link {
+            background: #007bff;
+            color: white;
+            padding: 12px 24px;
+            text-decoration: none;
+            border-radius: 0;
+            font-weight: bold;
+            display: inline-block;
+        }
+
+        /* TFKT GUI toolbar */
+        #zoomDisplaytop {
+            position: relative;
+            z-index: 9999;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 6px;
+            width: 100%;
+            color: white;
+            background: rgba(0, 0, 0, 0.6);
+            padding: 8px 12px;
+            box-sizing: border-box;
+        }
+
+        .zoom-btn {
+            color: white;
+            background: rgba(0, 0, 0, 0.75);
+            border: 1px solid grey;
+            padding: 6px 10px;
+            font-size: 16px; /* Prevents iOS/Android auto-zoom on tap/focus */
+            cursor: pointer;
+        }
+
+        #zoomDisplay {
+            display: none;
+            flex: 1 1 220px;
+            min-width: 0;
+            color: white;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 6px 10px;
+            border: 1px solid grey;
+            font-size: 16px; /* Prevents mobile browser auto-zoom when shown/focused */
+            box-sizing: border-box;
+        }
+
+        #WebView_type {
+            display: none;
+            position: relative;
+            z-index: 9999;
+            color: green;
+            background: rgba(0, 0, 0, 0.6);
+            padding: 8px 12px;
+        }
+
+        #errorDisplay {
+            display: none;
+            position: relative;
+            z-index: 9999;
+            color: red;
+            background: rgba(0, 0, 0, 0.6);
+            padding: 8px 12px;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="map-viewport">
+        <div id="map"></div>
+    </div>
+
+    <div id="modal-overlay" onclick="closeIfOutside(event)">
+        <div id="modal-box">
+            <span class="btn-close" onclick="setItem(0)">×</span>
+            <div class="image-container">
+                <img id="modal-image" src="" alt="preview">
+            </div>
+            <p id="software-name">n/a</p>
+            <div class="text-container">
+                <p id="modal-text"></p>
+                <a id="modal-link" href="#" target="_blank">View / Download</a>
+            </div>
+        </div>
+    </div>
+
+    <div id="ui-layer">
+        <div class="headerr">
+          <a href="https://ramssey9749.github.io/tronsfamily-main-page/" class="link_color"><div class="main_tag">
+            <img src="mainicon.png" alt="mainicon.png" class="hb">
+            <p>main</p>
+          </div></a>
+
+          <a href="https://ramssey9749.github.io/tronsfamily-links/" class="link_color"><div class="links_tag">
+            <img src="linksicon.png" alt="linksicon.png" class="hb">
+            <p>links</p>
+          </div></a>
+
+          <a href="https://ramssey9749.github.io/tronsfamily-info/" class="link_color"><div class="info_tag">
+            <img src="infoicon.png" alt="infoicon.png" class="hb">
+            <p>info</p>
+          </div></a>
+
+          <a href="https://ramssey9749.github.io/tronsfamily-apps/" class="link_color"><div class="other_tag">
+            <img src="appsicon.png" alt="appsicon.png" class="hb">
+            <p>apps</p>
+          </div></a>
+        </div>
+
+        <div class="motto"><p>help change for the better and repair the world with me and let us rise together</p></div>
+        <div class="a_warning"><p>warning this website is under development and may change</p></div>
+        <div class="a_warning"><p>more info under the info tab</p></div>
+
+        <div id="zoomDisplaytop">
+            <button id="menu" class="zoom-btn" onclick="menu_toggel()">•••</button>
+            <button id="zoomDisplay_b" class="zoom-btn"><--</button>
+            <button id="zoomDisplay_f" class="zoom-btn">--></button>
+            <button id="zoom_out" class="zoom-btn">zoom -</button>
+            <button id="zoom_in" class="zoom-btn">zoom +</button>
+            <input type="text" id="zoomDisplay" value="0" readonly>
+        </div>
+
+        <div id="errorDisplay"></div>
+        <div id="WebView_type"></div>
+    </div>
+
+    <script src="file-tree/image_data.js"></script>
+    <script src="file-tree/line_data.js"></script>
+    <script src="file-tree/text_data.js"></script>
+    <script src="file-tree/video_data.js"></script>
+
+    <script>
+        function setItem(state, data) {
+            const overlay = document.getElementById("modal-overlay");
+            if (!state) {
+                overlay.style.display = "none";
+                return;
+            }
+            if (data) {
+                document.getElementById("modal-image").src = data.image || "";
+                document.getElementById("software-name").textContent = data.name || "n/a";
+                document.getElementById("modal-text").textContent = data.text || "";
+                const linkEl = document.getElementById("modal-link");
+                linkEl.href = data.url || "#";
+            }
+            overlay.style.display = "flex";
+        }
+
+        function closeIfOutside(event) {
+            if (event.target && event.target.id === "modal-overlay") {
+                setItem(0);
+            }
+        }
+
+        let zoomLevel = 0;
+        let zoom = 1;
+        let zoom_amount = 0.1;
+        let offsetX = 900;
+        let offsetY = 630;
+        let startX = 0, startY = 0;
+        let isDragging = false;
+        let menu_state = 'hide';
+        let imageData = [];
+        let line_data = [];
+        let text_data = [];
+        let videoData = [];
+        let webview_state = 0;
+
+        const mapContainer = document.getElementById("map");
+        const zoomDisplay = document.getElementById("zoomDisplay");
+        const zoomDisplay_b = document.getElementById("zoomDisplay_b");
+        const zoomDisplay_f = document.getElementById("zoomDisplay_f");
+        const errorDisplay = document.getElementById("errorDisplay");
+        const WebView_type = document.getElementById("WebView_type");
+        const zoom_in = document.getElementById("zoom_in");
+        const zoom_out = document.getElementById("zoom_out");
+
+        mapContainer.innerHTML = "";
+
+        function isUIElement(target) {
+            return !!(target && target.closest('#ui-layer, .headerr, #zoomDisplaytop, button, a, input, #modal-overlay'));
+        }
+
+        async function TestWebView() {
+            if (typeof Android !== 'undefined' && Android !== null) {
+                WebView_type.textContent = "Android interface available. Running in a WebView.";
+                webview_state = 1;
+            } else {
+                WebView_type.textContent = "Android interface not available. Running in a browser.";
+                webview_state = 0;
+            }
+        }
+
+        async function loadData(jayson_data, jayson_data2, jayson_data3, jayson_data4) {
+            try {
+                videoData = jayson_data4 || [];
+                text_data = jayson_data3 || [];
+                line_data = jayson_data2 || [];
+                imageData = jayson_data || [];
+                loadcontentForLevel(zoomLevel);
+            } catch (e) {
+                console.error("Error loading data:", e);
+                errorDisplay.textContent = `Error loading data: ${e}`;
+                errorDisplay.style.display = 'block';
+                WebView_type.style.display = 'block';
+            }
+        }
+
+        function loadImagesForLevel(level) {
+            const images = imageData.filter(img => img.zoomLevel === level);
+            images.forEach(img => {
+                const el = document.createElement("img");
+                el.src = img.src;
+                el.className = "clickable";
+                el.style.left = img.x + "px";
+                el.style.top = img.y + "px";
+                el.style.width = img.width + "px";
+                el.style.height = img.height + "px";
+                el.style.transform = `rotate(${img.r}deg)`;
+                el.addEventListener("click", () => eval(img.task));
+                mapContainer.appendChild(el);
+            });
+        }
+
+        function loadLinesForLevel(level) {
+            const lines = line_data.filter(img => img.zoomLevel === level);
+            lines.forEach(img => {
+                const el = document.createElement("img");
+                el.src = img.src;
+                el.className = "clickable";
+                el.style.left = img.x + "px";
+                el.style.top = img.y + "px";
+                el.style.width = img.width + "px";
+                el.style.height = img.height + "px";
+                el.style.transform = `rotate(${img.r}deg)`;
+                mapContainer.appendChild(el);
+            });
+        }
+
+        function loadTextsForLevel(level) {
+            const texts = text_data.filter(img => img.zoomLevel === level);
+            texts.forEach(img => {
+                const containerEl = document.createElement("div");
+                const pEl = document.createElement("p");
+                pEl.textContent = img.text;
+                containerEl.appendChild(pEl);
+
+                containerEl.style.position = "absolute";
+                containerEl.style.left = img.x + "px";
+                containerEl.style.top = img.y + "px";
+                containerEl.style.width = img.width + "px";
+                containerEl.style.height = img.height + "px";
+                containerEl.style.transform = `rotate(${img.r}deg)`;
+
+                pEl.style.width = "100%";
+                pEl.style.height = "100%";
+                pEl.style.color = "white";
+                mapContainer.appendChild(containerEl);
+            });
+        }
+
+        function loadVideosForLevel(level) {
+            const videos = videoData.filter(video => video.zoomLevel === level);
+            videos.forEach(video => {
+                const el = document.createElement("div");
+                const vel = document.createElement("video");
+                vel.src = video.src;
+                vel.controls = false;
+                el.appendChild(vel);
+
+                el.style.position = "absolute";
+                el.style.left = video.x + "px";
+                el.style.top = video.y + "px";
+                el.style.width = video.width + "px";
+                el.style.height = video.height + "px";
+                el.style.transform = `rotate(${video.r}deg)`;
+                el.className = "clickable";
+
+                vel.style.width = "100%";
+                vel.style.height = "100%";
+                vel.addEventListener("click", () => {
+                    if (vel.paused) vel.play();
+                    else vel.pause();
+                });
+
+                mapContainer.appendChild(el);
+            });
+        }
+
+        function loadcontentForLevel(level) {
+            mapContainer.innerHTML = "";
+            loadLinesForLevel(level);
+            loadImagesForLevel(level);
+            loadTextsForLevel(level);
+            loadVideosForLevel(level);
+        }
+
+        function toLevel(level) {
+            zoomLevel = level;
+            loadcontentForLevel(level);
+            updatescreen();
+        }
+
+        function moveToxy(x, y) {
+            offsetX = x;
+            offsetY = y;
+            updatescreen();
+        }
+
+        function playsound(sound) {
+            let audio = new Audio(sound);
+            audio.play();
+        }
+
+        function updatescreen() {
+            zoomDisplay.value = `Zoom: ${zoom.toFixed(2)} | Layer: ${zoomLevel} | X: ${offsetX.toFixed(1)} | Y: ${offsetY.toFixed(1)}`;
+            mapContainer.style.transform = `translate(${offsetX}px, ${offsetY}px) scale(${zoom})`;
+        }
+
+        window.addEventListener("touchstart", (e) => {
+            if (isUIElement(e.target)) return;
+            if (e.touches.length === 1) {
+                isDragging = true;
+                startX = e.touches[0].clientX - offsetX;
+                startY = e.touches[0].clientY - offsetY;
+            }
+        });
+
+        window.addEventListener("touchmove", (e) => {
+            if (!isDragging || e.touches.length !== 1) return;
+            e.preventDefault();
+            offsetX = e.touches[0].clientX - startX;
+            offsetY = e.touches[0].clientY - startY;
+            updatescreen();
+        }, { passive: false });
+
+        window.addEventListener("touchend", () => {
+            isDragging = false;
+        });
+
+        window.addEventListener("mousedown", (e) => {
+            if (isUIElement(e.target)) return;
+            isDragging = true;
+            startX = e.clientX - offsetX;
+            startY = e.clientY - offsetY;
+            window.addEventListener("mousemove", onMouseMove);
+            window.addEventListener("mouseup", onMouseUp);
+        });
+
+        function onMouseMove(e) {
+            if (!isDragging) return;
+            e.preventDefault();
+            offsetX = e.clientX - startX;
+            offsetY = e.clientY - startY;
+            updatescreen();
+        }
+
+        function onMouseUp() {
+            isDragging = false;
+            window.removeEventListener("mousemove", onMouseMove);
+            window.removeEventListener("mouseup", onMouseUp);
+        }
+
+        zoom_in.addEventListener("click", () => {
+            zoom += zoom_amount;
+            updatescreen();
+        });
+
+        zoom_out.addEventListener("click", () => {
+            zoom = Math.max(zoom_amount, zoom - zoom_amount);
+            updatescreen();
+        });
+
+        zoomDisplay_f.addEventListener("click", () => {
+            zoomLevel += 1;
+            loadcontentForLevel(zoomLevel);
+            updatescreen();
+        });
+
+        zoomDisplay_b.addEventListener("click", () => {
+            zoomLevel = Math.max(0, zoomLevel - 1);
+            loadcontentForLevel(zoomLevel);
+            updatescreen();
+        });
+
+        function menu_toggel() {
+            if (menu_state === 'hide') {
+                menu_state = 'show';
+                zoomDisplay.style.display = 'inline-block';
+            } else {
+                menu_state = 'hide';
+                zoomDisplay.style.display = 'none';
+            }
+            updatescreen();
+        }
+
+        TestWebView();
+        updatescreen();
+        loadData(jayson_data, jayson_data2, jayson_data3, jayson_data4);
+    </script>
+</body>
+</html>
+
