@@ -8,7 +8,7 @@ content shown
 
 2. the content of this software shall not be legally actionable under any
 circumstance because our purpose is to move forward and any information
-that can be created or copied, it's not worth hurting one another over it
+that can be created or copied is not worth hurting one another over it
 
 3. any legal escalation will be ignored and if escalation brings harm to me
 or anyone who help us move forward will meet pushback
@@ -17,15 +17,15 @@ or anyone who help us move forward will meet pushback
 About this software
 this software is a interactive guide that stores different types of information
 related to topics such as different sciences and technologies plus other bits of
-information thats my takes a open mind to understand a example of this concept is
+information that may takes a open mind to understand a example of this concept is
 building computers or touring machines out of almost anything like literal dirt
 and this software will contain information about how to make things too
 
-types of information shows 
+types of information shown
 1. images 
 2. videos
 3. sounds
-4. text
+4. texts
 
 if you want to visit the website from here then open the link below
 
