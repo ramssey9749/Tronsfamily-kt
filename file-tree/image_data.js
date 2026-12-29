@@ -45,7 +45,7 @@ var jayson_data = [
     "width": 100,
     "height": 100,
     "zoomLevel": 1,
-    "task": "playsound('file-tree/main-files/snds/s1.wav')"
+    "task": "playsound('file-tree/main-files/snds/scanner.wav')"
   },
   {
     "name": "move down",
